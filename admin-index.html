@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Accesso all'area riservata – Educazione Finanziaria</title>
+
+  <!-- Caratteri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- Stili del sito -->
+  <link rel="stylesheet" href="../assets/css/style.css">
+
+  <!-- Logica della pagina -->
+  <script type="module" src="../assets/js/admin-accesso.js"></script>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+
+  <main class="flex min-h-screen items-center justify-center px-4 py-12">
+    <div class="w-full max-w-sm">
+
+      <a href="../index.html" class="flex items-center justify-center gap-2.5">
+        <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="3" y="11" width="4.5" height="10" rx="1" fill="#1e3a5f"></rect>
+          <rect x="9.75" y="4" width="4.5" height="17" rx="1" fill="#1e3a5f"></rect>
+          <rect x="16.5" y="8" width="4.5" height="13" rx="1" fill="#1e3a5f"></rect>
+        </svg>
+        <span class="font-titolo text-lg font-semibold text-slate-900">Educazione Finanziaria</span>
+      </a>
+
+      <div class="mt-8 rounded-lg border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <h1 class="font-titolo text-2xl font-semibold text-slate-900">Area riservata</h1>
+        <p class="mt-1 text-sm text-slate-600">Accesso per gli amministratori del sito.</p>
+
+        <div id="messaggio" class="hidden" role="alert"></div>
+
+        <form id="modulo-accesso" class="mt-6 space-y-5" novalidate>
+          <div>
+            <label for="email" class="block text-sm font-semibold text-slate-700">Email</label>
+            <input id="email" name="email" type="email" autocomplete="username" required
+              class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-slate-900 shadow-sm focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20">
+          </div>
+          <div>
+            <label for="password" class="block text-sm font-semibold text-slate-700">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required
+              class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-slate-900 shadow-sm focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20">
+          </div>
+          <button type="submit" id="pulsante-accedi"
+            class="w-full rounded-md bg-slate-900 px-4 py-3 font-semibold text-white hover:bg-slate-800 disabled:cursor-wait disabled:opacity-60">Accedi</button>
+        </form>
+      </div>
+
+      <p class="mt-6 text-center text-sm">
+        <a href="../index.html" class="text-slate-600 hover:text-slate-900 hover:underline">Torna al sito</a>
+      </p>
+
+    </div>
+  </main>
+
+</body>
+</html>
