@@ -13,6 +13,6 @@
 //  NON inserire MAI qui la Secret key (inizia con sb_secret_).
 // =====================================================================
 
-export const SUPABASE_URL = 'https://IL-TUO-PROGETTO.supabase.co';
+export const SUPABASE_URL = 'https://vnhjiibmhnlpevayglop.supabase.co';
 
-export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_LA-TUA-CHIAVE';
+export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_1nPXBjnfR8F7MP_CdsyulA_ntCCj3tQ';
