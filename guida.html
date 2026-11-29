@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guida – Educazione Finanziaria</title>
+  <meta name="description" content="Guida di educazione finanziaria.">
+
+  <!-- Caratteri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- Stili del sito -->
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <!-- Logica della pagina -->
+  <script type="module" src="assets/js/guida.js"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+
+  <a href="#contenuto" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-slate-900">Vai al contenuto</a>
+
+  <div id="intestazione" class="min-h-[57px] border-b border-slate-200 bg-white"></div>
+
+  <main id="contenuto">
+    <div id="guida" aria-live="polite">
+      <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+        <span class="segnaposto h-4 w-40 motion-safe:animate-pulse"></span>
+        <span class="segnaposto mt-4 h-10 w-full motion-safe:animate-pulse"></span>
+        <span class="segnaposto mt-4 h-4 w-3/4 motion-safe:animate-pulse"></span>
+      </div>
+    </div>
+    <noscript>
+      <p class="mx-auto mt-10 max-w-3xl px-4 text-slate-700 sm:px-6">Per leggere la guida attiva JavaScript nel browser.</p>
+    </noscript>
+  </main>
+
+  <div id="piede"></div>
+
+</body>
+</html>
