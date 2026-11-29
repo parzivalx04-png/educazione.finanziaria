@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Educazione Finanziaria – Capire i mercati e gestire i propri soldi</title>
+  <meta name="description" content="Guide chiare su risparmio, mercati, crypto, forex e macroeconomia, e un archivio di aziende quotate analizzate con un metodo in tre parti.">
+
+  <!-- Caratteri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- Stili del sito -->
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <!-- Logica della pagina -->
+  <script type="module" src="assets/js/home.js"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+
+  <a href="#contenuto" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-slate-900">Vai al contenuto</a>
+
+  <div id="intestazione" class="min-h-[57px] border-b border-slate-200 bg-white"></div>
+
+  <main id="contenuto">
+
+    <!-- ===================== APERTURA ===================== -->
+    <section class="bg-slate-900 text-white">
+      <div class="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+
+        <div class="max-w-xl">
+          <h1 class="font-titolo text-4xl font-semibold leading-[1.1] sm:text-5xl">Capire un'azienda prima di investirci.</h1>
+          <p class="mt-5 text-lg leading-relaxed text-slate-300">Guide chiare su risparmio, mercati e macroeconomia. E un archivio di aziende quotate studiate con un metodo in tre parti: numeri, strategia, mercato.</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="aziende.html" class="inline-flex items-center rounded-md bg-white px-5 py-3 font-semibold text-slate-900 hover:bg-slate-100">Sfoglia le aziende analizzate</a>
+            <a href="guide.html" class="inline-flex items-center rounded-md border border-slate-500 px-5 py-3 font-semibold text-white hover:border-slate-300 hover:bg-slate-800">Inizia dalle guide</a>
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-slate-700 bg-slate-800/60 p-6 sm:p-8">
+          <h2 class="font-titolo text-xl font-semibold">Come analizziamo un'azienda</h2>
+          <dl class="mt-6 space-y-6">
+            <div class="flex gap-5">
+              <dt class="lettera-metodo text-slate-100">A</dt>
+              <dd>
+                <p class="font-semibold text-white">Bilancio e numeri</p>
+                <p class="mt-1 text-sm leading-relaxed text-slate-300">Crescita dei ricavi, margini, free cash flow, debito e multipli di valutazione.</p>
+              </dd>
+            </div>
+            <div class="flex gap-5">
+              <dt class="lettera-metodo text-slate-100">B</dt>
+              <dd>
+                <p class="font-semibold text-white">Modello di business e rischi</p>
+                <p class="mt-1 text-sm leading-relaxed text-slate-300">Vantaggio competitivo, qualità del management, tendenze del settore, rischi regolatori e tecnologici.</p>
+              </dd>
+            </div>
+            <div class="flex gap-5">
+              <dt class="lettera-metodo text-slate-100">C</dt>
+              <dd>
+                <p class="font-semibold text-white">Mercato e catalizzatori</p>
+                <p class="mt-1 text-sm leading-relaxed text-slate-300">Andamento del prezzo, volatilità ed eventi in calendario che possono muovere il titolo.</p>
+              </dd>
+            </div>
+          </dl>
+          <p class="mt-6 border-t border-slate-700 pt-4 text-sm leading-relaxed text-slate-400">Ogni parte riceve un voto da 1 a 5, rivisto dopo ogni trimestrale o notizia rilevante.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================== AZIENDE ===================== -->
+    <section class="mx-auto max-w-6xl px-4 pt-16 sm:px-6" aria-labelledby="titolo-aziende">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <h2 id="titolo-aziende" class="font-titolo text-2xl font-semibold text-slate-900">Aziende analizzate di recente</h2>
+          <p class="mt-1 text-slate-600">Le ultime schede pubblicate o aggiornate.</p>
+        </div>
+        <a href="aziende.html" class="font-semibold text-blue-800 hover:underline">Vedi tutte le aziende</a>
+      </div>
+      <ul id="lista-aziende" class="divide-y divide-slate-200" aria-live="polite" aria-busy="false">
+        <li class="flex items-center gap-4 px-2 py-5"><span class="segnaposto h-7 w-20 motion-safe:animate-pulse"></span><span class="segnaposto h-4 w-48 motion-safe:animate-pulse"></span></li>
+        <li class="flex items-center gap-4 px-2 py-5"><span class="segnaposto h-7 w-20 motion-safe:animate-pulse"></span><span class="segnaposto h-4 w-40 motion-safe:animate-pulse"></span></li>
+        <li class="flex items-center gap-4 px-2 py-5"><span class="segnaposto h-7 w-20 motion-safe:animate-pulse"></span><span class="segnaposto h-4 w-56 motion-safe:animate-pulse"></span></li>
+      </ul>
+    </section>
+
+    <!-- ===================== PERCORSI ===================== -->
+    <section class="mx-auto max-w-6xl px-4 pt-16 sm:px-6" aria-labelledby="titolo-percorsi">
+      <h2 id="titolo-percorsi" class="font-titolo text-2xl font-semibold text-slate-900">Da dove iniziare</h2>
+      <div class="mt-6 grid gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 md:grid-cols-3">
+        <a href="aziende.html" class="group flex flex-col bg-white p-6 hover:bg-slate-50">
+          <h3 class="font-titolo text-lg font-semibold text-slate-900">Azionario</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">Leggere un bilancio, valutare un'azienda e confrontare le nostre schede: metriche, punti di forza e rischi.</p>
+          <span class="mt-4 text-sm font-semibold text-blue-800 group-hover:underline">Apri il database aziende</span>
+        </a>
+        <a href="guide.html?categoria=crypto,forex" class="group flex flex-col bg-white p-6 hover:bg-slate-50">
+          <h3 class="font-titolo text-lg font-semibold text-slate-900">Crypto e Forex</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">Come funzionano questi mercati, cosa muove i prezzi e come si gestisce il rischio prima di aprire una posizione.</p>
+          <span class="mt-4 text-sm font-semibold text-blue-800 group-hover:underline">Esplora i mercati</span>
+        </a>
+        <a href="guide.html?categoria=macro" class="group flex flex-col bg-white p-6 hover:bg-slate-50">
+          <h3 class="font-titolo text-lg font-semibold text-slate-900">Macroeconomia e finanza personale</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">Inflazione, costo della vita, tasse di base e gestione del risparmio: le basi per decidere cosa fare dei tuoi soldi.</p>
+          <span class="mt-4 text-sm font-semibold text-blue-800 group-hover:underline">Leggi le guide</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===================== GUIDE E MACRO ===================== -->
+    <div class="mx-auto grid max-w-6xl gap-12 px-4 pt-16 sm:px-6 lg:grid-cols-[1.4fr_1fr]">
+
+      <section aria-labelledby="titolo-guide">
+        <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
+          <h2 id="titolo-guide" class="font-titolo text-2xl font-semibold text-slate-900">Guide recenti</h2>
+          <a href="guide.html" class="font-semibold text-blue-800 hover:underline">Tutte le guide</a>
+        </div>
+        <ul id="lista-guide" class="divide-y divide-slate-200" aria-live="polite">
+          <li class="space-y-2 px-2 py-4"><span class="segnaposto h-3 w-32 motion-safe:animate-pulse"></span><span class="segnaposto h-4 w-64 motion-safe:animate-pulse"></span></li>
+          <li class="space-y-2 px-2 py-4"><span class="segnaposto h-3 w-28 motion-safe:animate-pulse"></span><span class="segnaposto h-4 w-56 motion-safe:animate-pulse"></span></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="titolo-macro">
+        <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
+          <h2 id="titolo-macro" class="font-titolo text-2xl font-semibold text-slate-900">Indicatori macro</h2>
+          <a href="macro.html" class="font-semibold text-blue-800 hover:underline">Tutti i dati</a>
+        </div>
+        <ul id="lista-macro" class="divide-y divide-slate-200" aria-live="polite">
+          <li class="flex justify-between px-2 py-4"><span class="segnaposto h-4 w-32 motion-safe:animate-pulse"></span><span class="segnaposto h-6 w-14 motion-safe:animate-pulse"></span></li>
+          <li class="flex justify-between px-2 py-4"><span class="segnaposto h-4 w-28 motion-safe:animate-pulse"></span><span class="segnaposto h-6 w-14 motion-safe:animate-pulse"></span></li>
+        </ul>
+      </section>
+
+    </div>
+
+    <noscript>
+      <p class="mx-auto mt-10 max-w-6xl px-4 text-slate-700 sm:px-6">Per vedere aziende, guide e indicatori attiva JavaScript nel browser.</p>
+    </noscript>
+
+  </main>
+
+  <div id="piede"></div>
+
+</body>
+</html>

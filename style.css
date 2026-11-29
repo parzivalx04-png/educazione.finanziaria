@@ -1,0 +1,82 @@
+/* =====================================================================
+   STILI COMUNI DEL SITO
+   File nella repository: assets/css/style.css
+
+   Colori, spazi e impaginazione vengono da Tailwind (le classi scritte
+   nell'HTML). Qui ci sono solo i caratteri e pochi elementi speciali.
+   ===================================================================== */
+
+:root {
+  color-scheme: light;
+  --blu-notte: #1e3a5f;
+  --grigio-vuoto: #d5dce5;
+}
+
+body {
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* Titoli: carattere con grazie, da quotidiano finanziario */
+.font-titolo {
+  font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+}
+
+/* Numeri allineati in colonna (prezzi, percentuali, ticker) */
+.cifre {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lettere A, B, C del metodo di analisi */
+.lettera-metodo {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 2.75rem;
+  font-weight: 600;
+  line-height: 1;
+  width: 2.25rem;
+  flex-shrink: 0;
+}
+
+/* Indicatore del voto da 1 a 5 */
+.voto {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.voto span {
+  width: 9px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--grigio-vuoto);
+}
+
+.voto span.pieno {
+  background: var(--blu-notte);
+}
+
+/* Riquadri grigi mostrati mentre i dati si caricano */
+.segnaposto {
+  display: block;
+  border-radius: 4px;
+  background: #e2e8f0;
+}
+
+/* Contorno ben visibile quando si naviga con la tastiera */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Chi preferisce meno animazioni non le vede */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
