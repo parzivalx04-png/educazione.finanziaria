@@ -3,12 +3,13 @@
 //  File nella repository: assets/js/admin.js
 //
 //  Usato da admin/dashboard.html. Controlla che chi entra sia un
-//  amministratore, poi permette di creare, modificare ed eliminare
-//  le schede delle aziende e le loro note di aggiornamento.
+//  amministratore, poi permette di creare, modificare ed eliminare:
+//  - le schede delle aziende e le loro note di aggiornamento
+//  - le guide
 // =====================================================================
 
 import { supabase, problemaConfigurazione } from './supabase.js';
-import { escapeHtml, formatData, percorso } from './layout.js';
+import { escapeHtml, formatData, percorso, CATEGORIE } from './layout.js';
 
 const PAGINA_ACCESSO = percorso('admin/index.html');
 const vista = document.getElementById('vista');
@@ -31,6 +32,8 @@ const SETTORI = [
 
 const VALUTE = ['USD', 'EUR', 'GBP', 'CHF', 'CAD', 'JPY', 'SEK', 'DKK', 'NOK', 'HKD', 'CNY'];
 
+const LIVELLI_GUIDA = [['base', 'Base'], ['intermedio', 'Intermedio'], ['avanzato', 'Avanzato']];
+
 const TIPI_NOTA = {
   revisione: 'Revisione dell\'analisi',
   trimestrale: 'Trimestrale',
@@ -40,12 +43,13 @@ const TIPI_NOTA = {
 };
 
 const AIUTO_MARKDOWN = 'Puoi usare Markdown: ## titoletto, **grassetto**, - elenco puntato.';
+const AIUTO_MARKDOWN_GUIDA = 'Markdown: ## titoletto, **grassetto**, - elenco puntato, [testo del link](https://...), ![descrizione](https://indirizzo-immagine).';
 
 // ---------------------------------------------------------------------
 // Campi della scheda azienda (stessi nomi delle colonne del database)
 // ---------------------------------------------------------------------
 
-const SEZIONI = [
+const SEZIONI_AZIENDA = [
   {
     id: 'anagrafica',
     titolo: 'Anagrafica',
@@ -135,6 +139,36 @@ const SEZIONI = [
 ];
 
 // ---------------------------------------------------------------------
+// Campi della guida (stessi nomi delle colonne del database)
+// ---------------------------------------------------------------------
+
+const SEZIONI_GUIDA = [
+  {
+    id: 'guida-contenuto',
+    titolo: 'Contenuto',
+    campi: [
+      { nome: 'titolo', etichetta: 'Titolo', tipo: 'testo', obbligatorio: true, minimoCaratteri: 3, massimo: 200, pieno: true, segnaposto: 'es. Che cos\'è l\'inflazione e perché ti riguarda' },
+      { nome: 'categoria', etichetta: 'Categoria', tipo: 'scelta', obbligatorio: true, opzioni: Object.entries(CATEGORIE) },
+      { nome: 'livello', etichetta: 'Livello', tipo: 'scelta', obbligatorio: true, opzioni: LIVELLI_GUIDA },
+      { nome: 'sommario', etichetta: 'Sommario', tipo: 'area', righe: 3, pieno: true, massimo: 500, aiuto: 'Due o tre frasi mostrate negli elenchi e in cima alla guida. Massimo 500 caratteri.' },
+      { nome: 'contenuto', etichetta: 'Testo della guida', tipo: 'area', righe: 22, pieno: true, seVuoto: '', aiuto: AIUTO_MARKDOWN_GUIDA },
+    ],
+  },
+  {
+    id: 'guida-pubblicazione',
+    titolo: 'Organizzazione e pubblicazione',
+    campi: [
+      { nome: 'ordine', etichetta: 'Posizione nel percorso', tipo: 'numero', intero: true, minimo: 0, seVuoto: 0, aiuto: 'Nella stessa categoria i numeri più bassi vengono prima (1, 2, 3…). Lascia 0 se l\'ordine non conta.' },
+      { nome: 'tag', etichetta: 'Parole chiave', tipo: 'etichette', aiuto: 'Separate da una virgola, es. risparmio, inflazione' },
+      { nome: 'immagine_url', etichetta: 'Immagine di copertina', tipo: 'url', pieno: true, segnaposto: 'https://', aiuto: 'Link a un\'immagine. Facoltativo.' },
+      { nome: 'slug', etichetta: 'Indirizzo della pagina', tipo: 'testo', pieno: true, aiuto: 'Lascialo vuoto: viene creato dal titolo (es. che-cos-e-l-inflazione).' },
+      { nome: 'in_evidenza', etichetta: 'In evidenza', tipo: 'interruttore', spiegazione: 'Mostra questa guida per prima in homepage.' },
+      { nome: 'pubblicato', etichetta: 'Pubblicata', tipo: 'interruttore', spiegazione: 'Visibile a tutti i visitatori. Se non è spuntata, la guida resta una bozza.' },
+    ],
+  },
+];
+
+// ---------------------------------------------------------------------
 // Stili ricorrenti
 // ---------------------------------------------------------------------
 
@@ -190,22 +224,38 @@ function traduciErroreDb(errore) {
   const codice = errore?.code;
   if (codice === '23505') {
     if (testo.includes('ticker_borsa')) return 'Esiste già un\'azienda con questo ticker su questa borsa.';
-    if (testo.includes('slug')) return 'Esiste già una scheda con questo indirizzo. Scrivi un indirizzo diverso nel campo «Indirizzo della pagina».';
+    if (testo.includes('slug')) return 'Esiste già una pagina con questo indirizzo. Scrivi un indirizzo diverso nel campo «Indirizzo della pagina».';
     return 'Esiste già un elemento con questi dati.';
   }
-  if (codice === '23514') return `Un valore non rispetta le regole del database (${testo}).`;
+  if (codice === '23514') {
+    if (testo.includes('slug')) return 'Non si riesce a creare un indirizzo valido: scrivilo a mano nel campo «Indirizzo della pagina», usando solo lettere, numeri e trattini.';
+    return `Un valore non rispetta le regole del database (${testo}).`;
+  }
   if (codice === '22003') return 'Uno dei numeri è troppo grande per il campo in cui è stato inserito.';
-  if (codice === '22P02') return 'Il link aperto non corrisponde a nessuna scheda valida.';
+  if (codice === '22P02') return 'Il link aperto non corrisponde a nessun contenuto valido.';
   if (codice === '42501' || testo.includes('row-level security')) return 'Il tuo account non ha i permessi da amministratore.';
-  if (codice === 'PGRST116') return 'La scheda non esiste più oppure il tuo account non ha i permessi per modificarla.';
+  if (codice === 'PGRST116') return 'Il contenuto non esiste più oppure il tuo account non ha i permessi per modificarlo.';
   if (testo.toLowerCase().includes('fetch')) return 'Il database non risponde. Controlla la connessione a internet e riprova.';
   return `Errore del database: ${testo}`;
 }
 
-function badgeStato(pubblicata) {
-  return pubblicata
+function badgeStato(pubblicato) {
+  return pubblicato
     ? '<span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">Pubblicata</span>'
     : '<span class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-300">Bozza</span>';
+}
+
+function evidenziaSezione(sezione) {
+  document.querySelectorAll('[data-sezione]').forEach((link) => {
+    const attiva = link.dataset.sezione === sezione;
+    link.classList.toggle('border-white', attiva);
+    link.classList.toggle('font-semibold', attiva);
+    link.classList.toggle('text-white', attiva);
+    link.classList.toggle('border-transparent', !attiva);
+    link.classList.toggle('text-slate-300', !attiva);
+    if (attiva) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
 }
 
 // ---------------------------------------------------------------------
@@ -243,10 +293,74 @@ async function controllaAccesso() {
 }
 
 // ---------------------------------------------------------------------
+// Elenchi (parte comune)
+// ---------------------------------------------------------------------
+
+function intestazioneElencoHtml(titolo, descrizione, linkNuovo, testoNuovo) {
+  return `
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="font-titolo text-3xl font-semibold text-slate-900">${titolo}</h1>
+        <p class="mt-1 text-slate-600">${descrizione}</p>
+      </div>
+      <a href="${linkNuovo}" class="${CLASSE_PRIMARIO}">${testoNuovo}</a>
+    </div>
+    ${prendiAvvisoInSospeso()}
+    <div id="contenitore-elenco"><p class="text-slate-600">Caricamento…</p></div>`;
+}
+
+function elencoVuotoHtml(titolo, testo) {
+  return `
+    <div class="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
+      <p class="font-semibold text-slate-900">${titolo}</p>
+      <p class="mt-1 text-sm text-slate-600">${testo}</p>
+    </div>`;
+}
+
+// Casella di ricerca (e menu facoltativo) che nascondono le righe non corrispondenti.
+function attivaRicerca(filtroSelect) {
+  const campoCerca = document.getElementById('campo-cerca');
+  const menu = filtroSelect ? document.getElementById('filtro-elenco') : null;
+  const aggiorna = () => {
+    const testo = campoCerca.value.trim().toLowerCase();
+    const scelta = menu ? menu.value : '';
+    let visibili = 0;
+    document.querySelectorAll('#elenco-contenuti > li').forEach((riga) => {
+      const corrisponde = riga.dataset.cerca.includes(testo) && (!scelta || riga.dataset.filtro === scelta);
+      riga.classList.toggle('hidden', !corrisponde);
+      if (corrisponde) visibili += 1;
+    });
+    document.getElementById('nessun-risultato').classList.toggle('hidden', visibili > 0);
+  };
+  campoCerca.addEventListener('input', aggiorna);
+  if (menu) menu.addEventListener('change', aggiorna);
+}
+
+function barraRicercaHtml(segnaposto, riepilogo, opzioniFiltro) {
+  const filtro = opzioniFiltro
+    ? `<label class="w-full sm:w-56">
+        <span class="sr-only">Filtra</span>
+        <select id="filtro-elenco" class="${CLASSE_CAMPO} mt-0">${opzioniFiltro}</select>
+      </label>`
+    : '';
+  return `
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex w-full flex-wrap gap-3 sm:w-auto">
+        <label class="w-full sm:w-72">
+          <span class="sr-only">${segnaposto}</span>
+          <input id="campo-cerca" type="search" placeholder="${segnaposto}" class="${CLASSE_CAMPO} mt-0">
+        </label>
+        ${filtro}
+      </div>
+      <p class="text-sm text-slate-600">${riepilogo}</p>
+    </div>`;
+}
+
+// ---------------------------------------------------------------------
 // Vista: elenco aziende
 // ---------------------------------------------------------------------
 
-function rigaElencoHtml(a) {
+function rigaAziendaHtml(a) {
   const oggiTesto = oggi();
   let revisione = '';
   if (a.prossima_revisione) {
@@ -273,20 +387,10 @@ function rigaElencoHtml(a) {
     </li>`;
 }
 
-async function vistaElenco() {
-  modificheNonSalvate = false;
-  vista.innerHTML = `
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 class="font-titolo text-3xl font-semibold text-slate-900">Aziende</h1>
-        <p class="mt-1 text-slate-600">Tutte le schede, comprese le bozze non visibili al pubblico.</p>
-      </div>
-      <a href="#/aziende/nuova" class="${CLASSE_PRIMARIO}">Nuova azienda</a>
-    </div>
-    ${prendiAvvisoInSospeso()}
-    <div id="contenitore-elenco"><p class="text-slate-600">Caricamento delle aziende…</p></div>`;
-
+async function vistaElencoAziende() {
+  vista.innerHTML = intestazioneElencoHtml('Aziende', 'Tutte le schede, comprese le bozze non visibili al pubblico.', '#/aziende/nuova', 'Nuova azienda');
   const contenitore = document.getElementById('contenitore-elenco');
+
   const { data, error } = await supabase
     .from('aziende')
     .select('id, nome, ticker, borsa, settore, pubblicata, in_evidenza, data_ultimo_aggiornamento, prossima_revisione')
@@ -296,45 +400,80 @@ async function vistaElenco() {
     contenitore.innerHTML = avvisoHtml(`Impossibile caricare le aziende. ${traduciErroreDb(error)}`, 'errore');
     return;
   }
-
   if (!data.length) {
-    contenitore.innerHTML = `
-      <div class="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
-        <p class="font-semibold text-slate-900">Non ci sono ancora schede.</p>
-        <p class="mt-1 text-sm text-slate-600">Crea la prima con «Nuova azienda»: puoi salvarla come bozza e pubblicarla quando è pronta.</p>
-      </div>`;
+    contenitore.innerHTML = elencoVuotoHtml('Non ci sono ancora schede.', 'Crea la prima con «Nuova azienda»: puoi salvarla come bozza e pubblicarla quando è pronta.');
     return;
   }
 
   const pubblicate = data.filter((a) => a.pubblicata).length;
   contenitore.innerHTML = `
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <label class="w-full sm:w-72">
-        <span class="sr-only">Cerca per nome, ticker o settore</span>
-        <input id="campo-cerca" type="search" placeholder="Cerca per nome, ticker o settore" class="${CLASSE_CAMPO} mt-0">
-      </label>
-      <p class="text-sm text-slate-600">${data.length} ${data.length === 1 ? 'scheda' : 'schede'}, ${pubblicate} ${pubblicate === 1 ? 'pubblicata' : 'pubblicate'}</p>
-    </div>
-    <ul id="elenco-aziende" class="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white">
-      ${data.map(rigaElencoHtml).join('')}
+    ${barraRicercaHtml('Cerca per nome, ticker o settore', `${data.length} ${data.length === 1 ? 'scheda' : 'schede'}, ${pubblicate} ${pubblicate === 1 ? 'pubblicata' : 'pubblicate'}`)}
+    <ul id="elenco-contenuti" class="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white">
+      ${data.map(rigaAziendaHtml).join('')}
     </ul>
     <p id="nessun-risultato" class="mt-4 hidden text-sm text-slate-600">Nessuna scheda corrisponde alla ricerca.</p>`;
-
-  const campoCerca = document.getElementById('campo-cerca');
-  campoCerca.addEventListener('input', () => {
-    const testo = campoCerca.value.trim().toLowerCase();
-    let visibili = 0;
-    document.querySelectorAll('#elenco-aziende > li').forEach((riga) => {
-      const corrisponde = riga.dataset.cerca.includes(testo);
-      riga.classList.toggle('hidden', !corrisponde);
-      if (corrisponde) visibili += 1;
-    });
-    document.getElementById('nessun-risultato').classList.toggle('hidden', visibili > 0);
-  });
+  attivaRicerca(false);
 }
 
 // ---------------------------------------------------------------------
-// Vista: modulo azienda (nuova o da modificare)
+// Vista: elenco guide
+// ---------------------------------------------------------------------
+
+function rigaGuidaHtml(g) {
+  const livello = (LIVELLI_GUIDA.find(([v]) => v === g.livello) ?? [g.livello, g.livello])[1].toLowerCase();
+  const posizione = g.ordine ? `, posizione ${g.ordine}` : '';
+  const data = g.pubblicato && g.data_pubblicazione
+    ? `Pubblicata il ${formatData(g.data_pubblicazione)}`
+    : `Modificata il ${formatData(g.aggiornato_il)}`;
+  return `
+    <li data-cerca="${escapeHtml(g.titolo.toLowerCase())}" data-filtro="${escapeHtml(g.categoria)}">
+      <a href="#/guide/${encodeURIComponent(g.id)}"
+        class="grid gap-2 px-4 py-4 hover:bg-slate-50 sm:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_auto_auto] sm:items-center sm:gap-6 sm:px-5">
+        <div class="min-w-0">
+          <p class="font-semibold text-slate-900">${escapeHtml(g.titolo)}${g.in_evidenza ? ' <span class="text-xs font-medium text-slate-500">(in evidenza)</span>' : ''}</p>
+          <p class="text-sm text-slate-500">${escapeHtml(CATEGORIE[g.categoria] ?? g.categoria)}, livello ${escapeHtml(livello)}${posizione}</p>
+        </div>
+        <p class="text-sm text-slate-600">${data}</p>
+        <div>${badgeStato(g.pubblicato)}</div>
+        <span class="text-sm font-semibold text-blue-800">Modifica</span>
+      </a>
+    </li>`;
+}
+
+async function vistaElencoGuide() {
+  vista.innerHTML = intestazioneElencoHtml('Guide', 'Tutte le guide, comprese le bozze non visibili al pubblico.', '#/guide/nuova', 'Nuova guida');
+  const contenitore = document.getElementById('contenitore-elenco');
+
+  const { data, error } = await supabase
+    .from('guide')
+    .select('id, titolo, categoria, livello, ordine, pubblicato, in_evidenza, data_pubblicazione, aggiornato_il')
+    .order('categoria', { ascending: true })
+    .order('ordine', { ascending: true })
+    .order('titolo', { ascending: true });
+
+  if (error) {
+    contenitore.innerHTML = avvisoHtml(`Impossibile caricare le guide. ${traduciErroreDb(error)}`, 'errore');
+    return;
+  }
+  if (!data.length) {
+    contenitore.innerHTML = elencoVuotoHtml('Non ci sono ancora guide.', 'Scrivi la prima con «Nuova guida»: puoi salvarla come bozza e pubblicarla quando è pronta.');
+    return;
+  }
+
+  const pubblicate = data.filter((g) => g.pubblicato).length;
+  const opzioni = '<option value="">Tutte le categorie</option>'
+    + Object.entries(CATEGORIE).map(([v, t]) => `<option value="${v}">${escapeHtml(t)}</option>`).join('');
+  contenitore.innerHTML = `
+    ${barraRicercaHtml('Cerca per titolo', `${data.length} ${data.length === 1 ? 'guida' : 'guide'}, ${pubblicate} ${pubblicate === 1 ? 'pubblicata' : 'pubblicate'}`, opzioni)}
+    <ul id="elenco-contenuti" class="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white">
+      ${data.map(rigaGuidaHtml).join('')}
+    </ul>
+    <p id="nessun-risultato" class="mt-4 hidden text-sm text-slate-600">Nessuna guida corrisponde alla ricerca.</p>`;
+  attivaRicerca(true);
+}
+
+// ---------------------------------------------------------------------
+// Moduli (parte comune ad aziende e guide)
 // ---------------------------------------------------------------------
 
 function campoHtml(campo, valore) {
@@ -351,17 +490,19 @@ function campoHtml(campo, valore) {
   switch (campo.tipo) {
     case 'testo':
     case 'maiuscolo':
-    case 'url': {
+    case 'url':
+    case 'etichette': {
       const tipoInput = campo.tipo === 'url' ? 'url' : 'text';
       const maiuscolo = campo.tipo === 'maiuscolo' ? ' uppercase' : '';
       const elenco = campo.elenco ? ` list="${campo.elenco}"` : '';
+      const testo = campo.tipo === 'etichette' ? (valore ?? []).join(', ') : (valore ?? '');
       return `<div class="${larghezza}">${etichetta}
-        <input id="${id}" name="${campo.nome}" type="${tipoInput}" value="${escapeHtml(valore ?? '')}" class="${CLASSE_CAMPO}${maiuscolo}"${elenco}${segnaposto}${richiesto} ${descrittori}>
+        <input id="${id}" name="${campo.nome}" type="${tipoInput}" value="${escapeHtml(testo)}" class="${CLASSE_CAMPO}${maiuscolo}"${elenco}${segnaposto}${richiesto} ${descrittori}>
         ${aiuto}${errore}</div>`;
     }
     case 'numero':
       return `<div class="${larghezza}">${etichetta}
-        <input id="${id}" name="${campo.nome}" type="text" inputmode="decimal" autocomplete="off" value="${escapeHtml(numeroPerCampo(valore))}" class="${CLASSE_CAMPO} cifre"${richiesto} ${descrittori}>
+        <input id="${id}" name="${campo.nome}" type="text" inputmode="${campo.intero ? 'numeric' : 'decimal'}" autocomplete="off" value="${escapeHtml(numeroPerCampo(valore))}" class="${CLASSE_CAMPO} cifre"${richiesto} ${descrittori}>
         ${aiuto}${errore}</div>`;
     case 'data':
       return `<div class="${larghezza}">${etichetta}
@@ -428,24 +569,12 @@ function sezioneHtml(sezione, valori) {
     </section>`;
 }
 
-function valoriIniziali() {
-  return {
-    valuta: 'USD',
-    data_ultimo_aggiornamento: oggi(),
-    orizzonte: [],
-    punti_di_forza: [],
-    rischi: [],
-    in_evidenza: false,
-    pubblicata: false,
-  };
-}
-
 // Legge il modulo e restituisce { dati, errori } pronti per il database.
-function leggiModulo(modulo) {
+function leggiModulo(modulo, sezioni) {
   const dati = {};
   const errori = {};
 
-  for (const sezione of SEZIONI) {
+  for (const sezione of sezioni) {
     for (const campo of sezione.campi) {
       const elemento = modulo.elements[campo.nome];
       switch (campo.tipo) {
@@ -455,17 +584,22 @@ function leggiModulo(modulo) {
         case 'area': {
           let valore = elemento.value.trim();
           if (campo.tipo === 'maiuscolo') valore = valore.toUpperCase();
-          dati[campo.nome] = valore === '' ? null : valore;
+          dati[campo.nome] = valore === '' ? (campo.seVuoto ?? null) : valore;
           if (campo.obbligatorio && valore === '') errori[campo.nome] = 'Campo obbligatorio.';
-          else if (campo.massimo && valore.length > campo.massimo) errori[campo.nome] = `Massimo ${campo.massimo} caratteri.`;
+          else if (campo.minimoCaratteri && valore && valore.length < campo.minimoCaratteri) errori[campo.nome] = `Almeno ${campo.minimoCaratteri} caratteri.`;
+          else if (campo.massimo && valore.length > campo.massimo) errori[campo.nome] = `Massimo ${campo.massimo} caratteri (ora sono ${valore.length}).`;
           else if (campo.tipo === 'url' && valore && !/^https?:\/\/\S+$/i.test(valore)) errori[campo.nome] = 'L\'indirizzo deve iniziare con https://';
           break;
         }
+        case 'etichette':
+          dati[campo.nome] = [...new Set(elemento.value.split(',').map((t) => t.trim()).filter(Boolean))];
+          break;
         case 'numero': {
           const risultato = leggiNumero(elemento.value);
           if (risultato.errore) errori[campo.nome] = risultato.errore;
+          else if (campo.intero && risultato.valore !== null && !Number.isInteger(risultato.valore)) errori[campo.nome] = 'Serve un numero intero, senza decimali.';
           else if (campo.minimo !== undefined && risultato.valore !== null && risultato.valore < campo.minimo) errori[campo.nome] = 'Il valore non può essere negativo.';
-          dati[campo.nome] = risultato.errore ? null : risultato.valore;
+          dati[campo.nome] = risultato.errore || risultato.valore === null ? (campo.seVuoto ?? null) : risultato.valore;
           break;
         }
         case 'data':
@@ -494,7 +628,7 @@ function leggiModulo(modulo) {
     }
   }
 
-  if (dati.minimo_52_sett !== null && dati.massimo_52_sett !== null && dati.minimo_52_sett > dati.massimo_52_sett) {
+  if ('minimo_52_sett' in dati && dati.minimo_52_sett !== null && dati.massimo_52_sett !== null && dati.minimo_52_sett > dati.massimo_52_sett) {
     errori.massimo_52_sett = 'Il massimo deve essere maggiore o uguale al minimo.';
   }
 
@@ -512,7 +646,7 @@ function pulisciErrori(modulo) {
   });
 }
 
-function mostraErroriCampi(modulo, errori) {
+function mostraErroriCampi(errori) {
   let primo = null;
   for (const [nome, messaggio] of Object.entries(errori)) {
     const paragrafo = document.getElementById(`campo-${nome}-errore`);
@@ -538,65 +672,154 @@ function avvisoModulo(testo, tipo) {
   paragrafo.textContent = testo;
 }
 
-async function vistaModulo(idAzienda) {
-  modificheNonSalvate = false;
-  let valori = valoriIniziali();
+// ---------------------------------------------------------------------
+// Tipi di contenuto gestiti dal pannello
+// ---------------------------------------------------------------------
 
-  if (idAzienda) {
-    vista.innerHTML = '<p class="text-slate-600">Caricamento della scheda…</p>';
-    const { data, error } = await supabase.from('aziende').select('*').eq('id', idAzienda).single();
+const CONTENUTI = {
+  aziende: {
+    tabella: 'aziende',
+    sezioni: SEZIONI_AZIENDA,
+    campoNome: 'nome',
+    campoPubblicato: 'pubblicata',
+    paginaPubblica: 'azienda.html',
+    elenco: vistaElencoAziende,
+    testi: {
+      nuovo: 'Nuova azienda',
+      intro: 'I campi con * sono obbligatori. Tutto il resto si può completare in seguito.',
+      crea: 'Crea scheda',
+      salva: 'Salva scheda',
+      elimina: 'Elimina azienda',
+      creato: 'Scheda creata. Ora puoi aggiungere le note di aggiornamento in fondo alla pagina.',
+      salvato: 'Scheda salvata.',
+      confermaElimina: (nome) => `Eliminare definitivamente «${nome}» e tutte le sue note? L'operazione non si può annullare.`,
+      eliminato: (nome) => `«${nome}» è stata eliminata.`,
+      dopoCreazione: 'Le note di aggiornamento si aggiungono dopo aver creato la scheda.',
+    },
+    valoriIniziali: () => ({
+      valuta: 'USD',
+      data_ultimo_aggiornamento: oggi(),
+      orizzonte: [],
+      punti_di_forza: [],
+      rischi: [],
+      in_evidenza: false,
+      pubblicata: false,
+    }),
+    sottotitolo: (v) => `${escapeHtml(v.simbolo_tradingview ?? '')}${v.aggiornato_il ? `, ultima modifica il ${formatData(v.aggiornato_il)}` : ''}`,
+    elenchiSuggeriti: () => `
+      <datalist id="elenco-borse">${BORSE.map((b) => `<option value="${b}"></option>`).join('')}</datalist>
+      <datalist id="elenco-settori">${SETTORI.map((s) => `<option value="${escapeHtml(s)}"></option>`).join('')}</datalist>`,
+    sezioneExtraHtml: () => noteSezioneHtml(),
+    attivaExtra: (id) => attivaNote(id),
+  },
+  guide: {
+    tabella: 'guide',
+    sezioni: SEZIONI_GUIDA,
+    campoNome: 'titolo',
+    campoPubblicato: 'pubblicato',
+    paginaPubblica: 'guida.html',
+    elenco: vistaElencoGuide,
+    testi: {
+      nuovo: 'Nuova guida',
+      intro: 'I campi con * sono obbligatori. Puoi salvare una bozza e completarla in seguito.',
+      crea: 'Crea guida',
+      salva: 'Salva guida',
+      elimina: 'Elimina guida',
+      creato: 'Guida creata.',
+      salvato: 'Guida salvata.',
+      confermaElimina: (titolo) => `Eliminare definitivamente la guida «${titolo}»? L'operazione non si può annullare.`,
+      eliminato: (titolo) => `La guida «${titolo}» è stata eliminata.`,
+      dopoCreazione: '',
+    },
+    valoriIniziali: () => ({
+      categoria: 'macro',
+      livello: 'base',
+      ordine: 0,
+      tag: [],
+      in_evidenza: false,
+      pubblicato: false,
+    }),
+    sottotitolo: (v) => {
+      const parti = [escapeHtml(CATEGORIE[v.categoria] ?? v.categoria)];
+      if (v.pubblicato && v.data_pubblicazione) parti.push(`pubblicata il ${formatData(v.data_pubblicazione)}`);
+      if (v.aggiornato_il) parti.push(`ultima modifica il ${formatData(v.aggiornato_il)}`);
+      return parti.join(', ');
+    },
+    elenchiSuggeriti: () => '',
+    sezioneExtraHtml: () => '',
+    attivaExtra: () => {},
+  },
+};
+
+// ---------------------------------------------------------------------
+// Vista: modulo (nuovo contenuto o da modificare)
+// ---------------------------------------------------------------------
+
+async function vistaModulo(tipo, id) {
+  const conf = CONTENUTI[tipo];
+  modificheNonSalvate = false;
+  let valori = conf.valoriIniziali();
+
+  if (id) {
+    vista.innerHTML = '<p class="text-slate-600">Caricamento…</p>';
+    const { data, error } = await supabase.from(conf.tabella).select('*').eq('id', id).single();
     if (error) {
-      vista.innerHTML = `${avvisoHtml(traduciErroreDb(error), 'errore')}<a href="#/aziende" class="font-semibold text-blue-800 hover:underline">Torna all'elenco</a>`;
+      vista.innerHTML = `${avvisoHtml(traduciErroreDb(error), 'errore')}<a href="#/${tipo}" class="font-semibold text-blue-800 hover:underline">Torna all'elenco</a>`;
       return;
     }
     valori = data;
   }
 
-  const titolo = idAzienda ? escapeHtml(valori.nome) : 'Nuova azienda';
+  const pubblicato = Boolean(valori[conf.campoPubblicato]);
+  const linkPubblico = id
+    ? `<a href="${percorso(`${conf.paginaPubblica}?slug=${encodeURIComponent(valori.slug)}`)}" target="_blank" rel="noopener" class="mt-3 inline-flex text-sm font-semibold text-blue-800 hover:underline">${pubblicato ? 'Apri la pagina pubblica' : 'Anteprima della bozza'}</a>`
+    : '';
+
   vista.innerHTML = `
     <div class="mb-6">
-      <a href="#/aziende" class="text-sm font-semibold text-blue-800 hover:underline">Torna all'elenco</a>
+      <a href="#/${tipo}" class="text-sm font-semibold text-blue-800 hover:underline">Torna all'elenco</a>
       <div class="mt-3 flex flex-wrap items-center gap-3">
-        <h1 class="font-titolo text-3xl font-semibold text-slate-900">${titolo}</h1>
-        ${idAzienda ? badgeStato(valori.pubblicata) : ''}
+        <h1 class="font-titolo text-3xl font-semibold text-slate-900">${id ? escapeHtml(valori[conf.campoNome]) : conf.testi.nuovo}</h1>
+        ${id ? badgeStato(pubblicato) : ''}
       </div>
-      ${idAzienda ? `<p class="mt-1 text-sm text-slate-500">${escapeHtml(valori.simbolo_tradingview ?? '')}${valori.aggiornato_il ? `, ultima modifica il ${formatData(valori.aggiornato_il)}` : ''}</p>` : '<p class="mt-1 text-sm text-slate-600">I campi con * sono obbligatori. Tutto il resto si può completare in seguito.</p>'}
+      ${id ? `<p class="mt-1 text-sm text-slate-500">${conf.sottotitolo(valori)}</p>` : `<p class="mt-1 text-sm text-slate-600">${conf.testi.intro}</p>`}
+      ${linkPubblico}
     </div>
     ${prendiAvvisoInSospeso()}
-    <form id="modulo-azienda" class="space-y-6" novalidate>
-      <datalist id="elenco-borse">${BORSE.map((b) => `<option value="${b}"></option>`).join('')}</datalist>
-      <datalist id="elenco-settori">${SETTORI.map((s) => `<option value="${escapeHtml(s)}"></option>`).join('')}</datalist>
-      ${SEZIONI.map((sezione) => sezioneHtml(sezione, valori)).join('')}
+    <form id="modulo-contenuto" class="space-y-6" novalidate>
+      ${conf.elenchiSuggeriti()}
+      ${conf.sezioni.map((sezione) => sezioneHtml(sezione, valori)).join('')}
       <div class="sticky bottom-0 z-10 -mx-4 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
         <div class="flex flex-wrap items-center gap-3">
-          <button type="submit" id="pulsante-salva" class="${CLASSE_PRIMARIO}">${idAzienda ? 'Salva scheda' : 'Crea scheda'}</button>
+          <button type="submit" id="pulsante-salva" class="${CLASSE_PRIMARIO}">${id ? conf.testi.salva : conf.testi.crea}</button>
           <p id="avviso-modulo" class="min-w-0 flex-1 text-sm text-slate-600" role="status" aria-live="polite"></p>
-          ${idAzienda ? `<button type="button" id="pulsante-elimina" class="${CLASSE_PERICOLO}">Elimina azienda</button>` : ''}
+          ${id ? `<button type="button" id="pulsante-elimina" class="${CLASSE_PERICOLO}">${conf.testi.elimina}</button>` : ''}
         </div>
       </div>
     </form>
-    ${idAzienda ? noteSezioneHtml() : '<p class="mt-6 text-sm text-slate-500">Le note di aggiornamento si aggiungono dopo aver creato la scheda.</p>'}`;
+    ${id ? conf.sezioneExtraHtml() : (conf.testi.dopoCreazione ? `<p class="mt-6 text-sm text-slate-500">${conf.testi.dopoCreazione}</p>` : '')}`;
 
-  const modulo = document.getElementById('modulo-azienda');
+  const modulo = document.getElementById('modulo-contenuto');
   modulo.addEventListener('input', () => { modificheNonSalvate = true; });
   modulo.addEventListener('change', () => { modificheNonSalvate = true; });
   modulo.addEventListener('submit', (evento) => {
     evento.preventDefault();
-    salvaAzienda(modulo, idAzienda);
+    salva(tipo, modulo, id);
   });
 
-  if (idAzienda) {
-    document.getElementById('pulsante-elimina').addEventListener('click', () => eliminaAzienda(idAzienda, valori.nome));
-    attivaNote(idAzienda);
+  if (id) {
+    document.getElementById('pulsante-elimina').addEventListener('click', () => elimina(tipo, id, valori[conf.campoNome]));
+    conf.attivaExtra(id);
   }
 }
 
-async function salvaAzienda(modulo, idAzienda) {
+async function salva(tipo, modulo, id) {
+  const conf = CONTENUTI[tipo];
   pulisciErrori(modulo);
-  const { dati, errori } = leggiModulo(modulo);
+  const { dati, errori } = leggiModulo(modulo, conf.sezioni);
   if (Object.keys(errori).length) {
     avvisoModulo('Controlla i campi evidenziati in rosso.', 'errore');
-    mostraErroriCampi(modulo, errori);
+    mostraErroriCampi(errori);
     return;
   }
 
@@ -607,9 +830,9 @@ async function salvaAzienda(modulo, idAzienda) {
   avvisoModulo('', 'info');
 
   try {
-    const richiesta = idAzienda
-      ? supabase.from('aziende').update(dati).eq('id', idAzienda)
-      : supabase.from('aziende').insert(dati);
+    const richiesta = id
+      ? supabase.from(conf.tabella).update(dati).eq('id', id)
+      : supabase.from(conf.tabella).insert(dati);
     const { data, error } = await richiesta.select().single();
 
     if (error) {
@@ -618,12 +841,12 @@ async function salvaAzienda(modulo, idAzienda) {
     }
 
     modificheNonSalvate = false;
-    if (idAzienda) {
-      avvisoInSospeso = { testo: 'Scheda salvata.', tipo: 'ok' };
-      await vistaModulo(idAzienda);
+    if (id) {
+      avvisoInSospeso = { testo: conf.testi.salvato, tipo: 'ok' };
+      await vistaModulo(tipo, id);
     } else {
-      avvisoInSospeso = { testo: 'Scheda creata. Ora puoi aggiungere le note di aggiornamento in fondo alla pagina.', tipo: 'ok' };
-      location.hash = `#/aziende/${data.id}`;
+      avvisoInSospeso = { testo: conf.testi.creato, tipo: 'ok' };
+      location.hash = `#/${tipo}/${data.id}`;
     }
   } catch (errore) {
     console.error(errore);
@@ -636,13 +859,13 @@ async function salvaAzienda(modulo, idAzienda) {
   }
 }
 
-async function eliminaAzienda(idAzienda, nome) {
-  const conferma = window.confirm(`Eliminare definitivamente «${nome}» e tutte le sue note? L'operazione non si può annullare.`);
-  if (!conferma) return;
+async function elimina(tipo, id, nome) {
+  const conf = CONTENUTI[tipo];
+  if (!window.confirm(conf.testi.confermaElimina(nome))) return;
 
   const pulsante = document.getElementById('pulsante-elimina');
   pulsante.disabled = true;
-  const { data, error } = await supabase.from('aziende').delete().eq('id', idAzienda).select('id');
+  const { data, error } = await supabase.from(conf.tabella).delete().eq('id', id).select('id');
 
   if (error || !data?.length) {
     pulsante.disabled = false;
@@ -651,8 +874,8 @@ async function eliminaAzienda(idAzienda, nome) {
   }
 
   modificheNonSalvate = false;
-  avvisoInSospeso = { testo: `«${nome}» è stata eliminata.`, tipo: 'ok' };
-  location.hash = '#/aziende';
+  avvisoInSospeso = { testo: conf.testi.eliminato(nome), tipo: 'ok' };
+  location.hash = `#/${tipo}`;
 }
 
 // ---------------------------------------------------------------------
@@ -784,15 +1007,20 @@ function attivaNote(idAzienda) {
 }
 
 // ---------------------------------------------------------------------
-// Navigazione tra le viste (#/aziende, #/aziende/nuova, #/aziende/<id>)
+// Navigazione tra le viste
+// #/aziende, #/aziende/nuova, #/aziende/<id>
+// #/guide,   #/guide/nuova,   #/guide/<id>
 // ---------------------------------------------------------------------
 
 function mostraVista() {
   const parti = (location.hash || '#/aziende').replace(/^#\/?/, '').split('/');
   hashCorrente = location.hash;
-  if (parti[0] === 'aziende' && parti[1] === 'nuova') return vistaModulo(null);
-  if (parti[0] === 'aziende' && parti[1]) return vistaModulo(decodeURIComponent(parti[1]));
-  return vistaElenco();
+  modificheNonSalvate = false;
+  const tipo = CONTENUTI[parti[0]] ? parti[0] : 'aziende';
+  evidenziaSezione(tipo);
+  if (parti[1] === 'nuova') return vistaModulo(tipo, null);
+  if (parti[1]) return vistaModulo(tipo, decodeURIComponent(parti[1]));
+  return CONTENUTI[tipo].elenco();
 }
 
 function gestisciCambioVista() {
