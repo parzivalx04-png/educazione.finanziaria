@@ -133,7 +133,7 @@ async function caricaGuide() {
 // ---------------------------------------------------------------------
 
 function valoreConUnita(valore, unita) {
-  const numero = formatNumero(valore, 1, 2);
+  const numero = formatNumero(valore, unita === '%' ? 1 : 0, 2);
   if (numero === '—') return numero;
   return unita === '%' ? `${numero}%` : `${numero} ${escapeHtml(unita)}`;
 }
