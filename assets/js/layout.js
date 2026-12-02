@@ -39,6 +39,7 @@ export const PARTI_METODO = {
 
 const VOCI_MENU = [
   { id: 'aziende', etichetta: 'Aziende analizzate', pagina: 'aziende.html' },
+  { id: 'mercati', etichetta: 'Crypto e Forex', pagina: 'mercati.html' },
   { id: 'guide', etichetta: 'Guide', pagina: 'guide.html' },
   { id: 'macro', etichetta: 'Macroeconomia', pagina: 'macro.html' },
 ];
@@ -138,11 +139,11 @@ function intestazioneHtml(paginaAttiva) {
           ${SEGNO_LOGO}
           <span class="font-titolo text-lg font-semibold text-slate-900">${NOME_SITO}</span>
         </a>
-        <nav class="hidden md:block" aria-label="Menu principale">
+        <nav class="hidden lg:block" aria-label="Menu principale">
           <ul class="flex items-center gap-1">${vociDesktop}</ul>
         </nav>
         <button type="button" id="pulsante-menu"
-          class="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 md:hidden"
+          class="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 lg:hidden"
           aria-expanded="false" aria-controls="menu-mobile">
           <svg class="h-4 w-4" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
             <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
@@ -150,7 +151,7 @@ function intestazioneHtml(paginaAttiva) {
           Menu
         </button>
       </div>
-      <nav id="menu-mobile" class="hidden border-t border-slate-200 px-4 pb-4 pt-2 md:hidden" aria-label="Menu principale">
+      <nav id="menu-mobile" class="hidden border-t border-slate-200 px-4 pb-4 pt-2 lg:hidden" aria-label="Menu principale">
         <ul class="space-y-1">${vociMobile}</ul>
       </nav>
     </header>`;
