@@ -1,0 +1,41 @@
+# =====================================================================
+#  MANTIENI ATTIVO IL DATABASE
+#  File nella repository: .github/workflows/mantieni-attivo.yml
+#
+#  Sul piano gratuito Supabase mette in pausa i progetti con poca
+#  attività in 7 giorni. Ogni 3 giorni questa automazione legge un
+#  dato pubblico dal database, usando l'indirizzo e la chiave pubblica
+#  già scritti in assets/js/config.js (non serve configurare altro).
+#
+#  Per avviarla a mano: scheda Actions → "Mantieni attivo il database"
+#  → Run workflow.
+# =====================================================================
+
+name: Mantieni attivo il database
+
+on:
+  schedule:
+    - cron: '23 7 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lettura:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica i file del sito
+        uses: actions/checkout@v5
+
+      - name: Legge un dato dal database
+        run: |
+          URL=$(grep -oE 'https://[a-z0-9-]+\.supabase\.co' assets/js/config.js | head -n 1)
+          CHIAVE=$(grep -oE 'sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9._-]+' assets/js/config.js | head -n 1)
+          if [ -z "$URL" ] || [ -z "$CHIAVE" ]; then
+            echo "Indirizzo o chiave non trovati in assets/js/config.js"
+            exit 1
+          fi
+          STATO=$(curl -s -o /dev/null -w '%{http_code}' "$URL/rest/v1/indicatori_macro?select=id&limit=1" -H "apikey: $CHIAVE")
+          echo "Risposta del database: $STATO"
+          test "$STATO" = "200"
