@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crypto e Forex – Educazione Finanziaria</title>
+  <meta name="description" content="Quotazioni e grafici in tempo reale di valute e criptovalute, il calendario degli eventi economici e le guide per capire i rischi prima di operare.">
+
+  <!-- Icona del sito -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#0f172a">
+
+  <!-- Anteprima quando il link viene condiviso (WhatsApp, social) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="Educazione Finanziaria">
+  <meta property="og:title" content="Crypto e Forex – Educazione Finanziaria">
+  <meta property="og:description" content="Quotazioni e grafici in tempo reale di valute e criptovalute, il calendario degli eventi economici e le guide per capire i rischi prima di operare.">
+  <meta property="og:image" content="https://parzivalx04-png.github.io/educazione.finanziaria/anteprima-social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Educazione Finanziaria: capire un'azienda prima di investirci">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Caratteri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+
+  <!-- Stili Tailwind: file generato, non modificarlo a mano -->
+  <link rel="stylesheet" href="assets/css/tailwind.css">
+
+  <!-- Stili del sito -->
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <!-- Logica della pagina -->
+  <script type="module" src="assets/js/mercati.js"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+
+  <a href="#contenuto" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-slate-900">Vai al contenuto</a>
+
+  <div id="intestazione" class="min-h-[57px] border-b border-slate-200 bg-white"></div>
+
+  <main id="contenuto">
+
+    <!-- ===================== INTRODUZIONE ===================== -->
+    <section class="border-b border-slate-200 bg-white">
+      <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:py-14 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+        <div>
+          <h1 class="font-titolo text-3xl font-semibold text-slate-900 sm:text-4xl">Crypto e Forex</h1>
+          <p class="mt-3 max-w-2xl text-lg leading-relaxed text-slate-600">Due mercati aperti quasi sempre, veloci e spesso usati con la leva. Qui trovi quotazioni e grafici in tempo reale, il calendario degli eventi che li muovono e le nostre guide per capirli prima di operare.</p>
+        </div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed text-slate-700">
+          <p class="font-semibold text-slate-900">Quando sono aperti</p>
+          <dl class="mt-2 space-y-2">
+            <div><dt class="inline font-semibold text-slate-800">Forex:</dt> <dd class="inline">24 ore su 24 dal lunedì al venerdì, dalla sera della domenica alla sera del venerdì (ora italiana).</dd></div>
+            <div><dt class="inline font-semibold text-slate-800">Crypto:</dt> <dd class="inline">sempre, anche nel fine settimana e nei giorni festivi.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== QUOTAZIONI E GRAFICO ===================== -->
+    <section class="mx-auto max-w-6xl px-4 pt-10 sm:px-6" aria-labelledby="titolo-quotazioni">
+      <div class="border-b border-slate-200 pb-4">
+        <h2 id="titolo-quotazioni" class="font-titolo text-2xl font-semibold text-slate-900">Quotazioni in tempo reale</h2>
+        <p class="mt-1 text-slate-600">Le principali coppie di valute, l'oro e le criptovalute più scambiate. Scegli un simbolo per vederne il grafico.</p>
+      </div>
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+        <div class="rounded-lg border border-slate-200 bg-white p-3">
+          <div id="widget-quotazioni" class="h-[460px]"></div>
+        </div>
+
+        <div class="rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-titolo text-xl font-semibold text-slate-900">Grafico</h3>
+            <div id="scelta-simbolo" class="flex flex-wrap gap-1.5" role="group" aria-label="Simbolo del grafico"></div>
+          </div>
+          <div id="widget-grafico" class="mt-4 h-[380px] sm:h-[420px]"></div>
+        </div>
+      </div>
+      <p class="mt-3 text-xs leading-relaxed text-slate-500">Quotazioni e grafici di TradingView. Per valute e criptovalute i dati sono in tempo reale.</p>
+    </section>
+
+    <!-- ===================== CALENDARIO ECONOMICO ===================== -->
+    <section class="mx-auto max-w-6xl px-4 pt-16 sm:px-6" aria-labelledby="titolo-calendario">
+      <div class="grid gap-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <div>
+          <h2 id="titolo-calendario" class="font-titolo text-2xl font-semibold text-slate-900">Calendario economico</h2>
+          <div class="mt-3 space-y-3 text-sm leading-relaxed text-slate-700">
+            <p>Le valute si muovono di più quando escono dati economici o decisioni delle banche centrali: l'inflazione, i tassi della BCE e della Fed, i dati sul lavoro negli Stati Uniti.</p>
+            <p>Per ogni evento il calendario mostra il dato precedente, la previsione degli analisti e, appena esce, il dato effettivo. Quando il dato effettivo è lontano dalla previsione, il prezzo può muoversi molto in pochi minuti.</p>
+            <p>Qui vedi solo gli eventi di importanza media e alta per Eurozona, Italia, Germania, Stati Uniti, Regno Unito, Giappone e Cina.</p>
+          </div>
+        </div>
+        <div class="rounded-lg border border-slate-200 bg-white p-3">
+          <div id="widget-calendario" class="h-[520px]">
+            <p class="p-4 text-sm text-slate-500">Il calendario si carica quando arrivi a questa sezione.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== RISCHI ===================== -->
+    <section class="mx-auto max-w-6xl px-4 pt-16 sm:px-6" aria-labelledby="titolo-rischi">
+      <div class="rounded-lg border border-slate-200 border-l-4 border-l-red-700 bg-white p-6 sm:p-8">
+        <h2 id="titolo-rischi" class="font-titolo text-2xl font-semibold text-slate-900">Prima di operare</h2>
+        <ul class="mt-4 max-w-3xl space-y-3 leading-relaxed text-slate-700">
+          <li class="flex gap-3"><span class="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-red-700" aria-hidden="true"></span><span><span class="font-semibold text-slate-900">La leva moltiplica guadagni e perdite.</span> Con una leva 30:1, se il prezzo si muove dell'1% contro di te perdi il 30% del denaro che hai impegnato.</span></li>
+          <li class="flex gap-3"><span class="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-red-700" aria-hidden="true"></span><span><span class="font-semibold text-slate-900">La maggior parte dei piccoli investitori perde.</span> Secondo le autorità europee, tra il 74% e l'89% dei conti retail perde denaro con i CFD, i contratti con cui molti intermediari offrono il trading su valute e criptovalute.</span></li>
+          <li class="flex gap-3"><span class="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-red-700" aria-hidden="true"></span><span><span class="font-semibold text-slate-900">In Europa la leva per i clienti al dettaglio ha dei limiti.</span> Sui CFD è al massimo 30:1 per le coppie di valute principali e 2:1 per le criptovalute.</span></li>
+          <li class="flex gap-3"><span class="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-red-700" aria-hidden="true"></span><span><span class="font-semibold text-slate-900">Le criptovalute sono molto volatili.</span> Possono perdere gran parte del loro valore in pochi giorni e non sono garantite da nessuna banca centrale.</span></li>
+          <li class="flex gap-3"><span class="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-red-700" aria-hidden="true"></span><span><span class="font-semibold text-slate-900">Usa solo denaro che puoi permetterti di perdere.</span> Prima di usare soldi veri, fai pratica con un conto dimostrativo e decidi in anticipo quanto rischiare su ogni operazione.</span></li>
+        </ul>
+        <p class="mt-5 text-xs text-slate-500">Fonte dei dati sui CFD: <a href="https://www.esma.europa.eu/node/84933" target="_blank" rel="noopener" class="text-blue-800 hover:underline">ESMA, misure di tutela degli investitori al dettaglio</a>.</p>
+      </div>
+    </section>
+
+    <!-- ===================== GUIDE ===================== -->
+    <section class="mx-auto max-w-6xl px-4 pt-16 sm:px-6" aria-labelledby="titolo-guide-mercati">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
+        <h2 id="titolo-guide-mercati" class="font-titolo text-2xl font-semibold text-slate-900">Le nostre guide su Crypto e Forex</h2>
+        <a href="guide.html?categoria=crypto,forex" class="font-semibold text-blue-800 hover:underline">Tutte le guide su questi mercati</a>
+      </div>
+      <div id="guide-mercati" class="mt-6 grid gap-8 md:grid-cols-2" aria-live="polite">
+        <div class="space-y-3"><span class="segnaposto h-5 w-24 motion-safe:animate-pulse"></span><span class="segnaposto h-4 w-64 max-w-full motion-safe:animate-pulse"></span></div>
+        <div class="space-y-3"><span class="segnaposto h-5 w-24 motion-safe:animate-pulse"></span><span class="segnaposto h-4 w-56 max-w-full motion-safe:animate-pulse"></span></div>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="mx-auto mt-10 max-w-6xl px-4 text-slate-700 sm:px-6">Per vedere quotazioni, grafici e guide attiva JavaScript nel browser.</p>
+    </noscript>
+
+  </main>
+
+  <div id="piede"></div>
+
+</body>
+</html>
